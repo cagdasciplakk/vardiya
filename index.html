@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vardiya Takvimi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e12;
+    --card: #16161d;
+    --border: #2a2a38;
+    --sabah: #f5a623;
+    --sabah-dim: rgba(245,166,35,0.15);
+    --oglen: #4fc3f7;
+    --oglen-dim: rgba(79,195,247,0.15);
+    --gece: #9575cd;
+    --gece-dim: rgba(149,117,205,0.15);
+    --bos: #4caf50;
+    --bos-dim: rgba(76,175,80,0.15);
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #f5a623, #4fc3f7, #9575cd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-bottom: 36px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  input[type="date"] {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    padding: 12px 20px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="date"]:focus {
+    border-color: var(--oglen);
+  }
+
+  button {
+    background: linear-gradient(135deg, #4fc3f7, #9575cd);
+    border: none;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 12px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.5px;
+  }
+
+  button:hover { opacity: 0.85; }
+  button:active { transform: scale(0.97); }
+
+  #result {
+    width: 100%;
+    max-width: 680px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .week-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .week-header .shift-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .week-header .week-range {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 520px) {
+    .days-grid { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .day-card.today {
+    border-color: #fff;
+    box-shadow: 0 0 0 1px #fff2;
+  }
+
+  .day-card.today::after {
+    content: '●';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 6px;
+    color: #fff;
+  }
+
+  .day-card.sabah  { border-color: var(--sabah);  background: var(--sabah-dim); }
+  .day-card.oglen  { border-color: var(--oglen);  background: var(--oglen-dim); }
+  .day-card.gece   { border-color: var(--gece);   background: var(--gece-dim); }
+  .day-card.bos    { border-color: var(--bos);    background: var(--bos-dim); }
+
+  .day-name {
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .day-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .day-shift {
+    font-size: 0.55rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .day-card.sabah .day-shift { color: var(--sabah); }
+  .day-card.oglen .day-shift { color: var(--oglen); }
+  .day-card.gece  .day-shift { color: var(--gece); }
+  .day-card.bos   .day-shift { color: var(--bos); }
+
+  .day-time {
+    font-size: 0.5rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<h1>Vardiya Takvimi</h1>
+<p class="subtitle">3 Vardiyalı Döngü Hesaplayıcı</p>
+
+<div class="input-row">
+  <input type="date" id="dateInput">
+  <button onclick="calculate()">Hesapla</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+  // Döngü: Sabah(08-16) → Gece(00-08) → Öğlen(16-00) → tekrar
+  // Hafta: Çarşamba başlar, Salı biter. Salı sabit tatil.
+  // Gece haftasında Pazartesi de boş (çıkış günü).
+
+  function localDate(year, month, day) {
+    return new Date(year, month - 1, day, 12, 0, 0, 0);
+  }
+
+  // 0=Sabah, 1=Gece, 2=Öğlen
+  const SHIFTS = [
+    { name: 'Sabah', cls: 'sabah', time: '08:00 - 16:00', short: 'SAB' },
+    { name: 'Gece',  cls: 'gece',  time: '00:00 - 08:00', short: 'GCE' },
+    { name: 'Öğlen', cls: 'oglen', time: '16:00 - 00:00', short: 'ÖĞL' },
+  ];
+
+  // Referans: 5 Şubat 2025 Çarşamba = Sabah haftası (index 0)
+  // Döngü: 0=Sabah(08-16) → 1=Gece(00-08) → 2=Öğlen(16-00) → tekrar
+  const REF_DATE  = localDate(2025, 2, 5);
+  const REF_SHIFT = 2;
+
+  const DAY_NAMES = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+
+  function parseInputDate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return localDate(y, m, d);
+  }
+
+  function getWeekStart(date) {
+    // Haftanın başı: Çarşamba (getDay=3)
+    const diff = (date.getDay() - 3 + 7) % 7;
+    return localDate(date.getFullYear(), date.getMonth() + 1, date.getDate() - diff);
+  }
+
+  function getShiftIdx(date) {
+    const ws    = getWeekStart(date);
+    const refWs = getWeekStart(REF_DATE);
+    const diffWeeks = Math.round((ws - refWs) / (7 * 24 * 60 * 60 * 1000));
+    return ((REF_SHIFT + diffWeeks) % 3 + 3) % 3;
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  }
+
+  function calculate() {
+    const input = document.getElementById('dateInput').value;
+    if (!input) { alert('Lütfen bir tarih seçin.'); return; }
+
+    const selected  = parseInputDate(input);
+    const weekStart = getWeekStart(selected);
+    const shiftIdx  = getShiftIdx(selected);
+    const shift     = SHIFTS[shiftIdx];
+
+    const now      = new Date();
+    const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d      = localDate(weekStart.getFullYear(), weekStart.getMonth() + 1, weekStart.getDate() + i);
+      const jsDay  = d.getDay();
+      const dKey   = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+      let dayCls, dayShiftName, dayTime;
+
+      if (jsDay === 2) {
+        // Salı — sabit tatil
+        dayCls = 'bos'; dayShiftName = 'TATİL'; dayTime = 'Boş Gün';
+      } else if (shiftIdx === 1 && jsDay === 1) {
+        // Gece haftası Pazartesi — çıkış günü
+        dayCls = 'bos'; dayShiftName = 'ÇIKIŞ'; dayTime = 'Gece Çıkışı';
+      } else {
+        dayCls = shift.cls; dayShiftName = shift.short; dayTime = shift.time;
+      }
+
+      days.push({ date: d, cls: dayCls, shiftName: dayShiftName, time: dayTime, isToday: dKey === todayKey });
+    }
+
+    const weekEnd = localDate(weekStart.getFullYear(), weekStart.getMonth() + 1, weekStart.getDate() + 6);
+
+    let html = `
+      <div class="week-header">
+        <div class="shift-label" style="color: var(--${shift.cls})">${shift.name} Vardiyası</div>
+        <div class="week-range">${formatDate(weekStart)} – ${formatDate(weekEnd)}</div>
+      </div>
+      <div class="days-grid">
+    `;
+
+    days.forEach(d => {
+      html += `
+        <div class="day-card ${d.cls}${d.isToday ? ' today' : ''}">
+          <div class="day-name">${DAY_NAMES[d.date.getDay()]}</div>
+          <div class="day-num">${d.date.getDate()}</div>
+          <div class="day-shift">${d.shiftName}</div>
+          <div class="day-time">${d.time}</div>
+        </div>
+      `;
+    });
+
+    html += `</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--sabah)"></div>Sabah 08-16</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--oglen)"></div>Öğlen 16-00</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gece)"></div>Gece 00-08</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bos)"></div>Boş / Tatil</div>
+      </div>
+    `;
+
+    document.getElementById('result').innerHTML = html;
+  }
+
+  // Bugünü otomatik seç
+  const _now = new Date();
+  document.getElementById('dateInput').value =
+    `${_now.getFullYear()}-${String(_now.getMonth()+1).padStart(2,'0')}-${String(_now.getDate()).padStart(2,'0')}`;
+  calculate();
+</script>
+
+</body>
+</html>
